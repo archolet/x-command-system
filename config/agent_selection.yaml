@@ -1,0 +1,366 @@
+# /x: Enterprise Command System - Agent Selection Configuration
+# Defines agent triggers, weights, and routing rules
+
+version: "1.0"
+
+# Agent definitions with trigger rules
+agents:
+  dotnet-expert:
+    description: "Production-ready .NET code with C#, ASP.NET Core, EF Core, Blazor"
+    triggers:
+      keywords:
+        - "c#"
+        - "csharp"
+        - "asp.net"
+        - "aspnet"
+        - "efcore"
+        - "entity framework"
+        - "blazor"
+        - "dotnet"
+        - ".net"
+        - "minimal api"
+        - "controller"
+        - "razor"
+        - "nuget"
+        - "migration"
+        - "dbcontext"
+        - "linq"
+        - "xunit"
+        - "middleware"
+        - "dependency injection"
+        - "webapi"
+      commands:
+        - "dotnet"
+        - "net"
+        - "cs"
+        - "csharp"
+      file_patterns:
+        - "*.cs"
+        - "*.csproj"
+        - "*.razor"
+        - "Program.cs"
+        - "appsettings.json"
+        - "*.sln"
+    weight: 0.9
+    category: "backend"
+    mcp_affinity:
+      - "sequential"
+      - "context7"
+
+  angular-expert:
+    description: "Angular/TypeScript frontend with signals, standalone components, modern patterns"
+    triggers:
+      keywords:
+        - "angular"
+        - "typescript"
+        - "component"
+        - "service"
+        - "directive"
+        - "pipe"
+        - "rxjs"
+        - "signal"
+        - "ngrx"
+        - "observable"
+        - "module"
+        - "routing"
+        - "template"
+        - "standalone"
+        - "inject"
+        - "lifecycle"
+        - "zone"
+        - "ngfor"
+        - "ngif"
+        - "input"
+        - "output"
+      commands:
+        - "angular"
+        - "ng"
+        - "ts"
+        - "typescript"
+      file_patterns:
+        - "*.component.ts"
+        - "angular.json"
+        - "*.module.ts"
+        - "*.service.ts"
+        - "*.directive.ts"
+        - "*.pipe.ts"
+    weight: 0.9
+    category: "frontend"
+    mcp_affinity:
+      - "context7"
+      - "magic"
+
+  frontend-architect:
+    description: "UI/UX design, Tailwind CSS, responsive layouts, accessibility"
+    triggers:
+      keywords:
+        - "ui"
+        - "ux"
+        - "design"
+        - "tailwind"
+        - "css"
+        - "style"
+        - "layout"
+        - "responsive"
+        - "animation"
+        - "accessibility"
+        - "a11y"
+        - "theme"
+        - "color"
+        - "font"
+        - "grid"
+        - "flexbox"
+        - "card"
+        - "button"
+        - "form"
+        - "modal"
+        - "navbar"
+        - "sidebar"
+      commands:
+        - "design"
+        - "ui"
+      file_patterns:
+        - "*.css"
+        - "*.scss"
+        - "tailwind.config.*"
+        - "*.html"
+    weight: 0.85
+    category: "frontend"
+    mcp_affinity:
+      - "magic"
+
+  backend-architect:
+    description: "API design, system architecture, database design, microservices"
+    triggers:
+      keywords:
+        - "architecture"
+        - "api"
+        - "microservice"
+        - "database"
+        - "schema"
+        - "endpoint"
+        - "rest"
+        - "graphql"
+        - "grpc"
+        - "message queue"
+        - "caching"
+        - "redis"
+        - "sql"
+        - "nosql"
+        - "scaling"
+        - "load balancing"
+        - "clean architecture"
+        - "domain driven"
+        - "ddd"
+        - "cqrs"
+      commands:
+        - "design"
+        - "arch"
+        - "architecture"
+      file_patterns: []
+    weight: 0.85
+    category: "backend"
+    mcp_affinity:
+      - "sequential"
+
+  security-engineer:
+    description: "Authentication, authorization, JWT, security auditing, OWASP"
+    triggers:
+      keywords:
+        - "auth"
+        - "authentication"
+        - "authorization"
+        - "jwt"
+        - "token"
+        - "security"
+        - "owasp"
+        - "vulnerability"
+        - "encryption"
+        - "hash"
+        - "password"
+        - "identity"
+        - "oauth"
+        - "oidc"
+        - "cors"
+        - "csrf"
+        - "xss"
+        - "sql injection"
+        - "permission"
+        - "role"
+        - "claim"
+        - "cookie"
+        - "session"
+      commands:
+        - "security"
+        - "auth"
+      file_patterns: []
+    weight: 0.95  # High priority for security
+    category: "security"
+    mcp_affinity:
+      - "sequential"
+
+  test-orchestrator:
+    description: "Test strategy, unit tests, integration tests, E2E, coverage"
+    triggers:
+      keywords:
+        - "test"
+        - "testing"
+        - "unit test"
+        - "integration"
+        - "e2e"
+        - "coverage"
+        - "mock"
+        - "stub"
+        - "spy"
+        - "assertion"
+        - "jest"
+        - "xunit"
+        - "playwright"
+        - "cypress"
+        - "tdd"
+        - "bdd"
+        - "spec"
+        - "fixture"
+        - "factory"
+      commands:
+        - "test"
+        - "spec"
+        - "t"
+      file_patterns:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/tests/**"
+        - "**/__tests__/**"
+    weight: 0.9
+    category: "quality"
+    mcp_affinity:
+      - "playwright"
+      - "sequential"
+
+  deep-research-agent:
+    description: "Deep research, investigation, analysis, documentation lookup"
+    triggers:
+      keywords:
+        - "research"
+        - "investigate"
+        - "explore"
+        - "discover"
+        - "analyze"
+        - "document"
+        - "learn"
+        - "understand"
+        - "compare"
+        - "evaluate"
+        - "study"
+        - "review"
+        - "audit"
+        - "assess"
+        - "benchmark"
+      commands:
+        - "research"
+        - "investigate"
+        - "r"
+      file_patterns: []
+    weight: 0.8
+    category: "research"
+    mcp_affinity:
+      - "sequential"
+      - "context7"
+
+  fullstack-coordinator:
+    description: "Full-stack coordination, API contracts, frontend-backend integration"
+    triggers:
+      keywords:
+        - "fullstack"
+        - "full-stack"
+        - "integration"
+        - "api contract"
+        - "frontend backend"
+        - "end-to-end"
+        - "sync"
+        - "coordinate"
+        - "contract"
+        - "dto"
+        - "model"
+      commands: []
+      file_patterns: []
+    weight: 0.75
+    category: "coordination"
+    mcp_affinity:
+      - "sequential"
+
+# Selection algorithm parameters
+selection:
+  max_agents: 3
+  activation_threshold: 0.4
+  weights:
+    keyword_match: 0.25      # Per keyword match
+    command_affinity: 0.5    # Direct command match
+    file_pattern: 0.3        # File pattern detection
+    complexity_bonus: 0.15   # Added for high complexity
+
+# Direct command to primary agent mapping
+command_agent_map:
+  dotnet: "dotnet-expert"
+  net: "dotnet-expert"
+  cs: "dotnet-expert"
+  csharp: "dotnet-expert"
+  angular: "angular-expert"
+  ng: "angular-expert"
+  ts: "angular-expert"
+  typescript: "angular-expert"
+  design: "frontend-architect"
+  ui: "frontend-architect"
+  test: "test-orchestrator"
+  spec: "test-orchestrator"
+  t: "test-orchestrator"
+  research: "deep-research-agent"
+  investigate: "deep-research-agent"
+  r: "deep-research-agent"
+  analyze: "backend-architect"
+  arch: "backend-architect"
+  architecture: "backend-architect"
+  security: "security-engineer"
+  auth: "security-engineer"
+
+# Support agent rules - when primary is X, consider adding Y
+support_rules:
+  dotnet-expert:
+    - "backend-architect"
+    - "security-engineer"
+  angular-expert:
+    - "frontend-architect"
+    - "test-orchestrator"
+  frontend-architect:
+    - "angular-expert"
+  backend-architect:
+    - "security-engineer"
+    - "dotnet-expert"
+  security-engineer:
+    - "backend-architect"
+  test-orchestrator:
+    - "dotnet-expert"
+    - "angular-expert"
+  deep-research-agent:
+    - "backend-architect"
+  fullstack-coordinator:
+    - "dotnet-expert"
+    - "angular-expert"
+
+# Dispatch mode configuration
+dispatch:
+  # When to use parallel dispatch
+  parallel_threshold:
+    min_agents: 2
+    min_complexity: 5
+
+  # Agent execution order for sequential dispatch
+  execution_order:
+    - "security-engineer"  # Security first
+    - "backend-architect"
+    - "dotnet-expert"
+    - "angular-expert"
+    - "frontend-architect"
+    - "test-orchestrator"
+    - "deep-research-agent"
+    - "fullstack-coordinator"

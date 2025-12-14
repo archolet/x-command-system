@@ -1,0 +1,230 @@
+# /x: Enterprise Command System - MCP Selection Rules
+# Version: 1.0.0
+# Description: Dynamic MCP server selection based on prompt analysis
+
+version: "1.0"
+
+# MCP Server definitions and their triggers
+mcp_servers:
+  # Sequential Thinking - for complex analysis
+  sequential:
+    name: "sequential-thinking"
+    description: "Multi-step reasoning and systematic problem solving"
+    triggers:
+      keywords:
+        - analyze
+        - debug
+        - investigate
+        - architecture
+        - design
+        - complex
+        - decompose
+        - why
+        - how
+        - problem
+        - issue
+        - error
+        - plan
+        - strategy
+      flags:
+        - "--think"
+        - "--think-hard"
+        - "--ultrathink"
+        - "--seq"
+        - "--sequential"
+      complexity_threshold: 4
+    weight: 0.9
+    token_budget:
+      min: 4000
+      max: 32000
+
+  # Context7 - official documentation
+  context7:
+    name: "context7"
+    description: "Official library documentation and framework patterns"
+    triggers:
+      keywords:
+        - documentation
+        - official
+        - library
+        - framework
+        - pattern
+        - API
+        - docs
+        - angular
+        - react
+        - dotnet
+        - aspnet
+        - efcore
+        - blazor
+        - typescript
+      flags:
+        - "--c7"
+        - "--context7"
+        - "--docs"
+      file_patterns:
+        - "angular.json"
+        - "package.json"
+        - "*.csproj"
+        - "tsconfig.json"
+    weight: 0.85
+
+  # Magic UI - component generation
+  magic:
+    name: "magic-ui"
+    description: "Modern UI component generation and design system"
+    triggers:
+      keywords:
+        - component
+        - ui
+        - design
+        - frontend
+        - animation
+        - button
+        - card
+        - visual
+        - tailwind
+        - css
+        - style
+        - layout
+        - responsive
+      flags:
+        - "--magic"
+        - "--ui"
+      file_patterns:
+        - "*.component.ts"
+        - "*.tsx"
+        - "*.jsx"
+        - "*.vue"
+        - "*.svelte"
+    weight: 0.8
+
+  # Playwright - browser automation and testing
+  playwright:
+    name: "playwright"
+    description: "E2E testing, browser automation, visual validation"
+    triggers:
+      keywords:
+        - test
+        - e2e
+        - browser
+        - screenshot
+        - visual
+        - automation
+        - accessibility
+        - a11y
+        - click
+        - navigate
+        - form
+      flags:
+        - "--play"
+        - "--playwright"
+        - "--e2e"
+        - "--browser"
+    weight: 0.9
+
+  # Puppeteer - alternative browser automation
+  puppeteer:
+    name: "puppeteer"
+    description: "Headless Chrome automation (fallback)"
+    triggers:
+      keywords:
+        - puppeteer
+        - headless
+        - chrome
+      flags:
+        - "--puppeteer"
+    weight: 0.7
+    note: "Use playwright as primary, puppeteer as fallback"
+
+# Combination patterns for common scenarios
+combinations:
+  # Maximum analysis depth
+  ultrathink:
+    description: "Maximum analysis depth - all reasoning tools"
+    mcps: [sequential, context7]
+    trigger: "--ultrathink"
+    token_budget: 32000
+
+  # Full-stack development
+  fullstack:
+    description: "Full-stack feature development"
+    mcps: [sequential, context7, magic, playwright]
+    indicators:
+      - "frontend AND backend"
+      - "full-stack"
+      - "fullstack"
+      - "API + UI"
+
+  # Backend only
+  backend_only:
+    description: "Backend-focused development"
+    mcps: [sequential, context7]
+    indicators:
+      - ".cs files"
+      - "API"
+      - "database"
+      - "backend"
+      - "server"
+
+  # Frontend only
+  frontend_only:
+    description: "Frontend-focused development"
+    mcps: [magic, context7, playwright]
+    indicators:
+      - ".ts files"
+      - "component"
+      - "frontend"
+      - "UI"
+      - "client"
+
+  # Testing focus
+  testing:
+    description: "Test-driven development"
+    mcps: [playwright, sequential]
+    indicators:
+      - "test"
+      - "e2e"
+      - "validation"
+      - "spec"
+
+  # Documentation
+  documentation:
+    description: "Documentation and research"
+    mcps: [context7]
+    indicators:
+      - "docs"
+      - "learn"
+      - "how to"
+      - "documentation"
+
+  # Bulk refactoring
+  bulk_refactor:
+    description: "Large-scale code changes"
+    mcps: [sequential]
+    indicators:
+      - ">5 files"
+      - "refactor"
+      - "rename"
+      - "migrate"
+
+# Selection algorithm configuration
+selection:
+  # Minimum score threshold to activate MCP
+  activation_threshold: 0.3
+
+  # Maximum MCPs to activate at once
+  max_active: 3
+
+  # Scoring weights
+  weights:
+    keyword_match: 0.3
+    flag_explicit: 1.0
+    complexity_threshold: 0.2
+    file_pattern: 0.4
+
+# Output limits
+output:
+  warning_threshold: 10000    # Warn at 10K tokens
+  default_max: 25000          # Default max 25K tokens
+  env_override: "MAX_MCP_OUTPUT_TOKENS"

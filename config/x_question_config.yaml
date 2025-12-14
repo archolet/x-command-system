@@ -1,0 +1,255 @@
+# /x: Enterprise Command System - Question Configuration
+# Phase 0: Clarification System - Vagueness Detection & Question Generation
+version: "1.0"
+
+# =============================================================================
+# VAGUENESS DETECTION SETTINGS
+# =============================================================================
+vagueness_detection:
+  # Minimum thresholds - below these values, prompt is considered vague
+  min_word_count: 8           # Prompts with fewer words are vague
+  min_char_count: 30          # Prompts with fewer characters are vague
+
+  # Vague patterns - regex patterns that indicate vagueness
+  # If prompt matches ANY of these, it's likely vague
+  vague_patterns:
+    # Single-word commands (Turkish + English)
+    - "^düzelt$|^fix$"
+    - "^ekle$|^add$"
+    - "^yap$|^do$|^make$"
+    - "^oluştur$|^create$"
+    - "^sil$|^delete$|^remove$"
+    - "^güncelle$|^update$"
+    # Too generic patterns
+    - "^implement\\s+\\w+$"
+    - "^fix\\s+(the\\s+)?bug$"
+    - "^add\\s+\\w+$"
+    - "^create\\s+\\w+$"
+    - "^update\\s+\\w+$"
+
+  # Clear indicators - if ANY of these are present, prompt is NOT vague
+  # These override vagueness detection
+  clear_indicators:
+    # File references with extensions
+    - "\\w+\\.(cs|ts|tsx|razor|html|py|js|json|yaml|yml|md|css|scss)\\b"
+    # Line number references
+    - "line\\s+\\d+"
+    - "satır\\s+\\d+"
+    # Detailed error messages (at least 20 chars after "error:")
+    - "error:\\s+.{20,}"
+    - "hata:\\s+.{20,}"
+    # Stack trace patterns
+    - "at\\s+\\w+\\.\\w+\\("
+    - "Exception\\s+in"
+    # URL references
+    - "https?://\\S+"
+    # Specific code references
+    - "\\w+\\(\\)\\s+(fonksiyonu|function|method)"
+    - "class\\s+\\w+"
+    - "interface\\s+\\w+"
+
+# =============================================================================
+# BYPASS RULES
+# =============================================================================
+bypass_rules:
+  # Prefixes that skip vagueness detection entirely
+  # User starts prompt with these = no questions asked
+  prefixes:
+    - "*"      # Wildcard bypass
+    - "/"      # Slash command
+    - "#"      # Comment/directive
+    - "!"      # Force execution
+
+  # Flags that skip vagueness detection
+  # Can appear anywhere in prompt
+  flags:
+    - "--force"
+    - "-f"
+    - "--yq"              # "yes to questions"
+    - "--no-questions"
+    - "--skip-clarify"
+
+  # Keywords that indicate detailed/technical prompts
+  # If ANY of these appear, likely not vague
+  keywords:
+    - "CLAUDE.md"
+    - ".csproj"
+    - "package.json"
+    - "angular.json"
+    - "appsettings.json"
+    - "Program.cs"
+    - "Startup.cs"
+    - "DbContext"
+    - "Migration"
+
+# =============================================================================
+# QUESTION CATEGORIES
+# =============================================================================
+question_categories:
+  # Domain-specific questions (ERP/Business)
+  erp_modules:
+    fatura:
+      keywords:
+        - "fatura"
+        - "invoice"
+        - "gib"
+        - "e-fatura"
+        - "e-arşiv"
+        - "irsaliye"
+      questions:
+        - "Fatura türü? (Satış/Alış/İade)"
+        - "Hangi kooperatif için?"
+        - "GİB entegrasyonu gerekli mi?"
+
+    uye:
+      keywords:
+        - "üye"
+        - "member"
+        - "vekalet"
+        - "ortaklık"
+        - "hissedar"
+        - "ortak"
+      questions:
+        - "Üye işlemi türü? (Kayıt/Güncelleme/Sorgulama)"
+        - "Vekalet kartı ile ilgili mi?"
+        - "Hangi üye türü? (Gerçek/Tüzel)"
+
+    stok:
+      keywords:
+        - "stok"
+        - "inventory"
+        - "depo"
+        - "lokasyon"
+        - "ürün"
+        - "malzeme"
+      questions:
+        - "Stok işlemi türü? (Giriş/Çıkış/Transfer/Sayım)"
+        - "Hangi lokasyon(lar)?"
+        - "Lot/Seri takibi var mı?"
+
+    muhasebe:
+      keywords:
+        - "muhasebe"
+        - "accounting"
+        - "fis"
+        - "fiş"
+        - "hesap"
+        - "mizan"
+        - "kebir"
+      questions:
+        - "Muhasebe işlemi türü? (Fiş/Rapor/Entegrasyon)"
+        - "Hangi hesap grubu?"
+        - "Dönem? (Günlük/Aylık/Yıllık)"
+
+  # Technology layer questions
+  technology:
+    frontend:
+      keywords:
+        - "component"
+        - "bileşen"
+        - "ui"
+        - "angular"
+        - "tailwind"
+        - "css"
+        - "template"
+        - "form"
+        - "sayfa"
+        - "page"
+      questions:
+        - "Component türü? (Page/Shared/Feature)"
+        - "State management gerekli mi?"
+        - "Hangi module'e eklenecek?"
+
+    backend:
+      keywords:
+        - "service"
+        - "servis"
+        - "controller"
+        - "api"
+        - "endpoint"
+        - "handler"
+        - "repository"
+      questions:
+        - "Hangi pattern? (CQRS/Repository/Service)"
+        - "Validation nerede olacak? (FluentValidation/DataAnnotations)"
+        - "Caching gerekli mi?"
+
+    database:
+      keywords:
+        - "migration"
+        - "entity"
+        - "table"
+        - "tablo"
+        - "index"
+        - "column"
+        - "kolon"
+        - "relation"
+        - "ilişki"
+      questions:
+        - "Değişiklik türü? (Schema/Data/Index)"
+        - "Migration stratejisi? (Add/Alter/Drop)"
+        - "Seed data gerekli mi?"
+
+  # Common questions applicable to most prompts
+  common:
+    scope:
+      question: "İşlemin kapsamı? (Tek dosya/Modül/Proje geneli)"
+      weight: 0.8
+
+    testing:
+      question: "Test yazılsın mı? (Unit/Integration/E2E)"
+      weight: 0.7
+
+    documentation:
+      question: "Dokümantasyon gerekli mi?"
+      weight: 0.5
+
+# =============================================================================
+# COMMAND-SPECIFIC QUESTIONS
+# =============================================================================
+command_questions:
+  dotnet:
+    - "Hangi proje/solution?"
+    - "Dependency injection gerekli mi?"
+    - "Async/await kullanılsın mı?"
+
+  angular:
+    - "Hangi module'e eklenecek?"
+    - "Routing gerekli mi?"
+    - "Standalone component mi?"
+
+  test:
+    - "Test türü? (Unit/Integration/E2E)"
+    - "Hangi framework? (xUnit/Jest/Playwright)"
+    - "Mock'lar gerekli mi?"
+
+  design:
+    - "Scope? (Component/Feature/System)"
+    - "Mevcut pattern'ler korunsun mu?"
+    - "Breaking changes kabul edilir mi?"
+
+  analyze:
+    - "Analiz odağı? (Performance/Security/Quality)"
+    - "Detay seviyesi? (Özet/Detaylı)"
+
+  research:
+    - "Araştırma derinliği? (Quick/Standard/Deep)"
+    - "Kaynak tercihi? (Official docs/Community/All)"
+
+# =============================================================================
+# OUTPUT FORMAT
+# =============================================================================
+output_format:
+  header: "## 🤔 /x: - Başlamadan önce birkaç soru:"
+  max_questions: 6
+  min_questions: 1
+  footer: "Bypass için: --force flag'i ekle veya prompt'u * ile başlat"
+
+  # Question formatting
+  question_prefix: ""
+  question_suffix: ""
+  numbered: true
+
+  # Response hints
+  show_bypass_hint: true
+  show_example_answers: false

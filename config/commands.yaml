@@ -1,0 +1,196 @@
+# /x: Enterprise Command System - Command Registry
+# Version: 1.0.0
+# Description: Defines all available /x: commands and their configurations
+
+version: "1.0"
+namespace: "x"
+
+# Global defaults applied to all commands
+defaults:
+  auto_plan: true                    # Enter plan mode automatically
+  translate_to_english: true         # Translate Turkish prompts to English
+  show_complexity: true              # Show complexity analysis
+  show_mcp_selection: true           # Show which MCPs were selected
+  timeout: 30000                     # Hook timeout in ms
+
+# Command definitions
+commands:
+  # General prompt engineering - any task
+  prompt:
+    description: "General prompt engineering for any task type"
+    aliases: [p]
+    complexity_base: 3
+    mcp_defaults: [sequential]
+    auto_plan: true
+    examples:
+      - "profil kartı tasarla"
+      - "design a user dashboard"
+      - "create a login form"
+
+  # .NET/C# specialized development
+  dotnet:
+    description: ".NET/C# specialized development with ASP.NET Core, EF Core, Blazor expertise"
+    aliases: [dn, net, csharp, cs]
+    complexity_base: 4
+    mcp_defaults: [sequential, context7]
+    agent:
+      primary: dotnet-expert
+      support: [backend-architect, security-engineer]
+    conventions_file: x-backend.md
+    file_patterns:
+      - "*.cs"
+      - "*.csproj"
+      - "*.razor"
+      - "*.razor.cs"
+      - "appsettings.json"
+    examples:
+      - "authentication servisi oluştur"
+      - "EF Core migration ekle"
+      - "Minimal API endpoint yaz"
+
+  # Angular/TypeScript frontend development
+  angular:
+    description: "Angular/TypeScript frontend development with modern patterns"
+    aliases: [ng, ts, frontend]
+    complexity_base: 4
+    mcp_defaults: [context7, magic]
+    agent:
+      primary: angular-expert
+      support: [frontend-architect]
+    conventions_file: x-frontend.md
+    file_patterns:
+      - "*.ts"
+      - "*.component.ts"
+      - "*.service.ts"
+      - "*.html"
+      - "angular.json"
+    examples:
+      - "profil kartı bileşeni oluştur"
+      - "reactive form ekle"
+      - "signal-based state management"
+
+  # Creative exploration and ideation
+  brainstorm:
+    description: "Creative exploration and ideation - collaborative discovery"
+    aliases: [bs, idea, explore, think]
+    complexity_base: 2
+    mcp_defaults: [sequential]
+    mode: collaborative
+    auto_plan: false  # Brainstorming is interactive, not planned
+    examples:
+      - "uygulama fikri geliştir"
+      - "explore authentication options"
+      - "what could go wrong with this design?"
+
+  # Documentation generation
+  doc:
+    description: "Documentation generation - README, API docs, architecture docs"
+    aliases: [docs, readme, document, md]
+    complexity_base: 2
+    mcp_defaults: [context7]
+    output_format: markdown
+    examples:
+      - "README.md oluştur"
+      - "API documentation yaz"
+      - "architecture decision record"
+
+  # Test generation and execution
+  test:
+    description: "Test generation and execution - unit, integration, e2e"
+    aliases: [t, spec, unittest, e2e]
+    complexity_base: 3
+    mcp_defaults: [playwright, context7]
+    agent:
+      primary: test-orchestrator
+      support: [quality-engineer]
+    test_frameworks:
+      dotnet: [xunit, nunit]
+      angular: [jasmine, jest]
+      e2e: [playwright, cypress]
+    examples:
+      - "unit test yaz"
+      - "e2e test senaryosu oluştur"
+      - "test coverage analizi"
+
+  # System/UI design
+  design:
+    description: "System architecture and UI design - planning and blueprinting"
+    aliases: [d, arch, architecture, blueprint]
+    complexity_base: 5
+    mcp_defaults: [sequential, magic]
+    agent:
+      primary: system-architect
+      support: [frontend-architect, backend-architect]
+    output_format: structured
+    examples:
+      - "microservices mimarisi tasarla"
+      - "UI component hierarchy"
+      - "database schema design"
+
+  # Code/system analysis
+  analyze:
+    description: "Code analysis and review - performance, security, quality"
+    aliases: [a, audit, review, check]
+    complexity_base: 4
+    mcp_defaults: [sequential]
+    agent:
+      primary: root-cause-analyst
+      support: [security-engineer, quality-engineer]
+    analysis_types:
+      - performance
+      - security
+      - quality
+      - complexity
+      - dependencies
+    examples:
+      - "kodu analiz et"
+      - "security audit yap"
+      - "performance bottleneck bul"
+
+  # Deep research and investigation
+  research:
+    description: "Deep research and investigation - multi-hop exploration"
+    aliases: [r, investigate, search, learn]
+    complexity_base: 5
+    mcp_defaults: [sequential, context7]
+    max_hops: 5
+    confidence_threshold: 0.7
+    examples:
+      - "best practices araştır"
+      - "investigate this error"
+      - "compare frameworks"
+
+# Command aliases mapping (for quick lookup)
+alias_map:
+  p: prompt
+  dn: dotnet
+  net: dotnet
+  csharp: dotnet
+  cs: dotnet
+  ng: angular
+  ts: angular
+  frontend: angular
+  bs: brainstorm
+  idea: brainstorm
+  explore: brainstorm
+  think: brainstorm
+  docs: doc
+  readme: doc
+  document: doc
+  md: doc
+  t: test
+  spec: test
+  unittest: test
+  e2e: test
+  d: design
+  arch: design
+  architecture: design
+  blueprint: design
+  a: analyze
+  audit: analyze
+  review: analyze
+  check: analyze
+  r: research
+  investigate: research
+  search: research
+  learn: research

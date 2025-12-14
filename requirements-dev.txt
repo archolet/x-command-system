@@ -1,0 +1,21 @@
+# /x: Enterprise Command System - Development Dependencies
+# Install with: pip install -r requirements-dev.txt
+
+# Include runtime dependencies
+-r requirements.txt
+
+# Testing
+pytest>=7.0
+pytest-cov>=4.0
+pytest-asyncio>=0.21
+pytest-timeout>=2.0
+coverage>=7.0
+
+# Code quality
+ruff>=0.1.0
+
+# Type checking
+mypy>=1.0
+
+# Token counting (for accurate tests)
+tiktoken>=0.5.0

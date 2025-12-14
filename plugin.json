@@ -1,0 +1,182 @@
+{
+  "name": "x-enterprise",
+  "version": "1.0.0",
+  "description": "Enterprise Command System - Multi-phase prompt orchestration with MCP auto-selection, intelligent agent routing, and comprehensive workflow automation",
+  "author": {
+    "name": "Serkan Ozdogan",
+    "email": "serkan@example.com"
+  },
+  "license": "MIT",
+  "keywords": [
+    "enterprise",
+    "workflow",
+    "orchestration",
+    "mcp",
+    "agents",
+    "automation"
+  ],
+  "category": "productivity",
+
+  "commands": [
+    "./commands/"
+  ],
+
+  "agents": [
+    "./agents/x-dotnet-expert.md",
+    "./agents/x-angular-expert.md",
+    "./agents/x-fullstack-coordinator.md",
+    "./agents/x-test-orchestrator.md",
+    "./agents/x-security-engineer.md"
+  ],
+
+  "hooks": {
+    "SessionStart": [{
+      "hooks": [{
+        "type": "command",
+        "command": "${CLAUDE_PLUGIN_ROOT}/hooks/x-session-manager.sh",
+        "timeout": 10000
+      }]
+    }],
+    "UserPromptSubmit": [{
+      "hooks": [{
+        "type": "command",
+        "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/x_prompt_router.py",
+        "timeout": 30000
+      }]
+    }],
+    "PreToolUse": [
+      {
+        "matcher": "Task",
+        "hooks": [{
+          "type": "command",
+          "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/x_agent_coordinator.py",
+          "timeout": 15000
+        }]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [{
+          "type": "command",
+          "command": "${CLAUDE_PLUGIN_ROOT}/hooks/x-code-validator.sh",
+          "timeout": 10000
+        }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/x_validate_changes.py",
+            "timeout": 15000
+          },
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/x-auto-format.sh",
+            "timeout": 30000
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [{
+          "type": "command",
+          "command": "${CLAUDE_PLUGIN_ROOT}/hooks/x-test-feedback.sh",
+          "timeout": 10000
+        }]
+      }
+    ],
+    "PermissionRequest": [{
+      "hooks": [{
+        "type": "command",
+        "command": "${CLAUDE_PLUGIN_ROOT}/hooks/x-permission-handler.sh",
+        "timeout": 5000
+      }]
+    }],
+    "Notification": [{
+      "hooks": [{
+        "type": "command",
+        "command": "${CLAUDE_PLUGIN_ROOT}/hooks/x-notification-handler.sh",
+        "timeout": 10000
+      }]
+    }],
+    "PreCompact": [{
+      "hooks": [{
+        "type": "command",
+        "command": "${CLAUDE_PLUGIN_ROOT}/hooks/x-pre-compact.sh",
+        "timeout": 15000
+      }]
+    }],
+    "SubagentStop": [{
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/x_aggregate_results.py",
+          "timeout": 15000
+        },
+        {
+          "type": "command",
+          "command": "${CLAUDE_PLUGIN_ROOT}/hooks/x-subagent-aggregator.sh",
+          "timeout": 10000
+        }
+      ]
+    }],
+    "Stop": [{
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/x_update_docs.py",
+          "timeout": 20000
+        },
+        {
+          "type": "command",
+          "command": "${CLAUDE_PLUGIN_ROOT}/hooks/x-session-manager.sh",
+          "timeout": 10000
+        }
+      ]
+    }],
+    "SessionEnd": [{
+      "hooks": [{
+        "type": "command",
+        "command": "${CLAUDE_PLUGIN_ROOT}/hooks/x-session-end.sh",
+        "timeout": 10000
+      }]
+    }]
+  },
+
+  "mcpServers": {
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@anthropic/sequential-thinking-server"],
+      "env": {
+        "TIMEOUT": "${TIMEOUT:-30000}"
+      }
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@context7/mcp-server"],
+      "env": {
+        "CACHE_DIR": "${HOME}/.cache/context7"
+      }
+    },
+    "serena": {
+      "command": "npx",
+      "args": ["-y", "@anthropic/serena-mcp-server"],
+      "env": {
+        "MEMORY_DIR": "${CLAUDE_PLUGIN_ROOT}/data",
+        "SESSION_PERSISTENCE": "true",
+        "LEARNING_ENABLED": "true"
+      }
+    },
+    "tavily": {
+      "command": "npx",
+      "args": ["-y", "@anthropic/tavily-mcp-server"],
+      "env": {
+        "TAVILY_API_KEY": "${TAVILY_API_KEY}"
+      }
+    }
+  },
+
+  "strict": false
+}

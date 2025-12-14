@@ -1,0 +1,173 @@
+# /x: Enterprise Command System - Complexity Scoring
+# Version: 1.0.0
+# Description: Multi-factor complexity analysis for prompt scoring
+
+version: "1.0"
+
+# Scoring factors and their values
+factors:
+  # Scope-based scoring
+  scope:
+    single_file: 1
+    single_directory: 2
+    multiple_directories: 4
+    full_project: 6
+    multi_project: 8
+    enterprise: 10
+
+    # Detection patterns
+    patterns:
+      single_file:
+        - "dosya"
+        - "file"
+        - "this file"
+        - "bu dosya"
+      single_directory:
+        - "klasör"
+        - "folder"
+        - "directory"
+        - "bu klasör"
+      multiple_directories:
+        - "klasörler"
+        - "directories"
+        - "folders"
+        - "multiple"
+      full_project:
+        - "proje"
+        - "project"
+        - "tüm proje"
+        - "entire project"
+        - "whole project"
+      multi_project:
+        - "projeler"
+        - "projects"
+        - "monorepo"
+        - "workspace"
+
+  # Domain-based scoring
+  domain:
+    ui_only: 2
+    backend_only: 3
+    database: 4
+    fullstack: 5
+    infrastructure: 6
+    security: 7
+    distributed: 8
+
+    # Command to domain mapping
+    command_map:
+      angular: ui_only
+      dotnet: backend_only
+      design: fullstack
+      test: backend_only
+      analyze: backend_only
+      research: backend_only
+
+  # Pattern-based scoring (additive)
+  patterns:
+    # Common patterns
+    crud: 2
+    list: 1
+    form: 2
+    table: 2
+    modal: 2
+
+    # Complex patterns
+    authentication: 5
+    authorization: 4
+    caching: 4
+    real_time: 5
+    websocket: 5
+    file_upload: 3
+    payment: 6
+    integration: 4
+    migration: 5
+
+    # Architecture patterns
+    microservices: 6
+    event_driven: 5
+    cqrs: 5
+    saga: 6
+
+    # Turkish equivalents
+    kimlik_dogrulama: 5    # authentication
+    yetkilendirme: 4       # authorization
+    onbellekleme: 4        # caching
+    gercek_zamanli: 5      # real_time
+    dosya_yukleme: 3       # file_upload
+    odeme: 6               # payment
+    entegrasyon: 4         # integration
+    goc: 5                 # migration
+
+  # Keyword modifiers (additive/subtractive)
+  keywords:
+    # Simplifiers
+    simple: -1
+    basic: -1
+    basit: -1
+    kolay: -1
+    easy: -1
+    quick: -1
+    hizli: -1
+
+    # Complexifiers
+    complex: 2
+    advanced: 2
+    karmasik: 2
+    gelismis: 2
+    enterprise: 3
+    kurumsal: 3
+    production: 2
+    production_ready: 3
+    scalable: 2
+    olceklenebilir: 2
+
+    # Action modifiers
+    refactor: 2
+    yeniden_yapilandir: 2
+    migrate: 3
+    goc_et: 3
+    optimize: 2
+    optimize_et: 2
+    secure: 2
+    guvenli: 2
+
+# Factor weights for final score calculation
+weights:
+  scope: 0.30
+  domain: 0.30
+  patterns: 0.25
+  keywords: 0.15
+
+# Complexity level thresholds
+thresholds:
+  low: 3          # Direct execution, minimal analysis
+  medium: 5       # Standard analysis, plan mode
+  high: 7         # Deep analysis, extended thinking
+  critical: 9     # Maximum analysis, human review
+
+# Level descriptions
+levels:
+  low:
+    description: "Simple task, quick execution"
+    token_budget: 4000
+    mcp_count: 1
+  medium:
+    description: "Standard task, plan mode recommended"
+    token_budget: 8000
+    mcp_count: 2
+  high:
+    description: "Complex task, deep analysis required"
+    token_budget: 16000
+    mcp_count: 2
+  critical:
+    description: "Critical task, maximum analysis"
+    token_budget: 32000
+    mcp_count: 3
+
+# Normalization settings
+normalization:
+  min_score: 1
+  max_score: 10
+  pattern_cap: 6    # Max score from patterns alone
+  keyword_cap: 3    # Max modifier from keywords
